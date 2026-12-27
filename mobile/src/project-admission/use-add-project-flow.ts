@@ -8,6 +8,11 @@ import { useProjectClone } from './use-project-clone'
 import { useCloneTargetCheck } from './use-clone-target-check'
 import { useHostPlaces } from './use-host-places'
 import { errorMessage } from '../../../src/shared/errors/error-message'
+import {
+  getCreateProjectNameFromPath,
+  nextCreateProjectNameModeAfterInput,
+  type CreateProjectNameMode
+} from '../../../src/shared/repository/creation/create-project-name-default'
 
 export function useAddProjectFlow<Tag = undefined>(args: {
   hosts: readonly ProjectAdmissionHost[]
@@ -68,6 +73,7 @@ export function useAddProjectFlow<Tag = undefined>(args: {
   const { job: cloneJob, setJob: setCloneJob } = projectClone
 
   const [createName, setCreateName] = useState('')
+  const createNameModeRef = useRef<CreateProjectNameMode>('auto')
   const [createIn, setCreateIn] = useState<HostPath | null>(null)
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
@@ -216,6 +222,7 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     const startedIn = opening.current
     try {
       const repo = await createHostProject(host.client, parent, name)
+      createNameModeRef.current = 'auto'
       setCreateName('')
       landed(repo, host, tag, startedIn)
     } catch (error) {
@@ -235,6 +242,12 @@ export function useAddProjectFlow<Tag = undefined>(args: {
       go('clone')
     } else {
       setCreateIn({ hostKey: host.key, path: folder.path })
+      if (createNameModeRef.current !== 'manual') {
+        createNameModeRef.current = 'auto'
+        setCreateName(
+          getCreateProjectNameFromPath(folder.path) || getCreateProjectNameFromPath(folder.baseName)
+        )
+      }
       go('create')
     }
   }
@@ -245,6 +258,9 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     }
     setHostKey(key)
     setAddError(null)
+    if (createNameModeRef.current === 'auto') {
+      setCreateName('')
+    }
     leaveSettledClone()
   }
 
@@ -292,6 +308,7 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     createForm: {
       name: createName,
       setName: (value: string) => {
+        createNameModeRef.current = nextCreateProjectNameModeAfterInput(value)
         setCreateName(value)
         setCreateError(null)
       },

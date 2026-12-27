@@ -89,6 +89,25 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       ['components.settings.nativeChat.sendShortcutSearchShortcut', 'keyboard shortcut']
     ])
   },
+  escapeInterrupts: {
+    targetSectionId: 'chat-escape-interrupts',
+    title: translate(
+      'components.settings.nativeChat.escapeInterruptsTitle',
+      'Press Esc to interrupt conversation'
+    ),
+    description: translate(
+      'components.settings.nativeChat.escapeInterruptsCopy',
+      'Stop the agent’s current turn when you press Esc in the chat box. You can always use the Stop button.'
+    ),
+    keywords: searchKeywords([
+      [
+        'components.settings.nativeChat.escapeInterruptsSearchEsc',
+        'esc',
+        { aliases: ['escape', 'interrupt', 'abort', 'stop'] }
+      ],
+      ['components.settings.nativeChat.escapeInterruptsSearchCancel', 'cancel']
+    ])
+  },
   queueFollowUps: {
     targetSectionId: 'chat-queue-follow-ups',
     title: translate('components.settings.nativeChat.followUpBehaviorTitle', 'Queue follow-ups'),

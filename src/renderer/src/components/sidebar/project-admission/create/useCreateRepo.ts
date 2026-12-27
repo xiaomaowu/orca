@@ -27,6 +27,11 @@ import {
 import { getWindowsPathAccess } from '@/lib/files/os-open/windows-path-access'
 import { typedPathForHostOrRefuse } from '@/runtime/hosts/wsl/typed-wsl-host-path-refusal'
 import { withoutPastedWindowsPathWrapping } from '../../../../../../shared/file-access/typed-wsl-host-path'
+import {
+  getCreateProjectNameFromPath,
+  nextCreateProjectNameModeAfterInput,
+  type CreateProjectNameMode
+} from '../../../../../../shared/repository/creation/create-project-name-default'
 import type { FolderHandoff } from '../host-selection/use-add-repo-hosted-controller'
 
 export function useCreateRepo(
@@ -59,14 +64,37 @@ export function useCreateRepo(
 
   // Invalidate callbacks when Back or close supersedes the create flow.
   const createGenRef = useRef(0)
+  const createNameModeRef = useRef<CreateProjectNameMode>('auto')
 
   const resetCreateState = useCallback(() => {
     createGenRef.current++
+    createNameModeRef.current = 'auto'
     setCreateName('')
     setCreateParent('')
     setCreateKindChoice(null)
     setCreateError(null)
     setIsCreating(false)
+  }, [])
+
+  const handleCreateNameChange = useCallback((value: string) => {
+    createNameModeRef.current = nextCreateProjectNameModeAfterInput(value)
+    setCreateName(value)
+    setCreateError(null)
+  }, [])
+
+  const applyParentSelection = useCallback((parent: string) => {
+    setCreateParent(parent)
+    setCreateError(null)
+    if (createNameModeRef.current !== 'manual') {
+      createNameModeRef.current = 'auto'
+      setCreateName(getCreateProjectNameFromPath(parent))
+    }
+  }, [])
+
+  const applyResolvedDefaultName = useCallback((defaultName: string) => {
+    if (createNameModeRef.current === 'auto') {
+      setCreateName(defaultName)
+    }
   }, [])
 
   const handleCreateKindChange = useCallback((kind: 'git' | 'folder') => {
@@ -88,12 +116,11 @@ export function useCreateRepo(
     const gen = createGenRef.current
     const dir = await window.api.repos.pickDirectory()
     if (dir && gen === createGenRef.current && mountedRef.current) {
-      setCreateParent(dir)
-      setCreateError(null)
+      applyParentSelection(dir)
       return dir
     }
     return null
-  }, [mountedRef, options.runtimeEnvironmentId])
+  }, [applyParentSelection, mountedRef, options.runtimeEnvironmentId])
 
   const handleCreate = useCallback(
     async (kind: 'git' | 'folder') => {
@@ -256,6 +283,9 @@ export function useCreateRepo(
     createError,
     isCreating,
     setCreateName,
+    handleCreateNameChange,
+    applyParentSelection,
+    applyResolvedDefaultName,
     setCreateParent,
     setCreateKind: handleCreateKindChange,
     setCreateError,

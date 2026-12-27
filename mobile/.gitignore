@@ -11,6 +11,11 @@ src/i18n/locales-compressed/
 dist/
 /android/
 /ios/
+.gradle/
+.cxx/
+local.properties
+modules/*/android/build/
+packages/*/android/build/
 *.jks
 *.p8
 *.p12

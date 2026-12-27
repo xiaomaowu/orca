@@ -37,6 +37,8 @@ export type NativeChatGlobalSettings = {
   nativeChatScrollToLatestOnSend?: boolean
   /** With `mod-enter` or `shift-enter`, that chord sends and Enter adds a line. Absent means `enter`. */
   nativeChatSendShortcut?: NativeChatSendShortcut
+  /** Press Esc in the chat box to interrupt a running turn. Absent means off. */
+  nativeChatEscapeInterrupts?: boolean
   /** The changed-files card under each turn that edited files. Absent means on. */
   nativeChatTurnDiffSummary?: boolean
   /** Lines saying how CI went on a pull request the chat opened or pushed to. Absent means on. */
@@ -67,6 +69,13 @@ export function nativeChatMarksNewMessages(
 ): boolean {
   const value = settings?.nativeChatMarkNewMessages
   return typeof value === 'boolean' ? value : NATIVE_CHAT_MARKS_NEW_MESSAGES_BY_DEFAULT
+}
+
+/** Only explicit ON lets Esc in the chat box interrupt a running turn. */
+export function nativeChatEscapeInterrupts(
+  settings: { readonly nativeChatEscapeInterrupts?: unknown } | null | undefined
+): boolean {
+  return settings?.nativeChatEscapeInterrupts === true
 }
 
 /** Only explicit OFF keeps a reader's place on send. */

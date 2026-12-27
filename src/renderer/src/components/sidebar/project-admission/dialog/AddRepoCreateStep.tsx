@@ -1,5 +1,5 @@
 import { useSubmitAttempt, useFieldError } from '@/components/ui/field-error'
-import React, { useMemo, useState, type ReactNode } from 'react'
+import React, { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ChevronDown, Folder, GitBranch, Loader2 } from 'lucide-react'
 import { DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Collapse } from '@/components/ui/collapse'
@@ -18,6 +18,7 @@ import {
   joinCreateProjectPath,
   type GitAvailability
 } from '../create/create-project-defaults'
+import { resolveCreateProjectDefaultName } from '../../../../../../shared/repository/creation/create-project-name-default'
 
 const CREATE_PROJECT_NAME_PLACEHOLDER = 'project-name'
 
@@ -31,6 +32,8 @@ type CreateStepProps = {
   gitAvailability?: GitAvailability
   runtimeParentStatus?: 'idle' | 'checking' | 'failed'
   parentDefaultPending?: boolean
+  createParentTouched?: boolean
+  createParentSelectionGen?: number
   manualParentEntry?: boolean
   runtimeEnvironmentId?: string | null
   /** No host resolved yet (its server is still coming up): never create on this computer. */
@@ -38,6 +41,7 @@ type CreateStepProps = {
   /** A WSL host's Windows drive refusal for the parent folder. */
   notice?: ReactNode
   onNameChange: (value: string) => void
+  onResolvedDefaultName?: (defaultName: string) => void
   onParentChange: (value: string) => void
   onKindChange: (kind: 'git' | 'folder') => void
   onPickParent: () => void
@@ -54,11 +58,14 @@ export function CreateStep({
   gitAvailability = 'unknown',
   runtimeParentStatus = 'idle',
   parentDefaultPending = false,
+  createParentTouched = false,
+  createParentSelectionGen = 0,
   manualParentEntry = false,
   runtimeEnvironmentId,
   submitDisabled = false,
   notice,
   onNameChange,
+  onResolvedDefaultName,
   onParentChange,
   onKindChange,
   onPickParent,
@@ -76,6 +83,22 @@ export function CreateStep({
     createsGitRepo && !submitDisabled && !parentDefaultPending ? createParent.trim() : '',
     runtimeEnvironmentId
   )
+  const resolvedDefaultName = useMemo(
+    () =>
+      createParentTouched
+        ? resolveCreateProjectDefaultName({
+            parentPath: createParent,
+            enclosingGitRepo: createsGitRepo ? enclosingGitRepo : null
+          })
+        : '',
+    [createParent, createParentTouched, createsGitRepo, enclosingGitRepo]
+  )
+
+  useEffect(() => {
+    if (createParentTouched) {
+      onResolvedDefaultName?.(resolvedDefaultName)
+    }
+  }, [createParentSelectionGen, createParentTouched, onResolvedDefaultName, resolvedDefaultName])
 
   // Unknown probe results must not block creation; folder projects never require Git.
   const canSubmit =

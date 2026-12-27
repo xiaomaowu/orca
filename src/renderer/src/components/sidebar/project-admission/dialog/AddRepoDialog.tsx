@@ -122,6 +122,8 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     createGitAvailability,
     createRuntimeParentStatus,
     createParentDefaultPending,
+    createParentTouched,
+    createParentSelectionGen,
     resetCreateDefaultState,
     markCreateParentTouched
   } = useCreateProjectDefaults({
@@ -222,7 +224,10 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
     addLocalPath: handleAddLocalPath,
     createStep: {
       setStep,
-      setCreateParent: createRepo.setCreateParent,
+      setCreateParent: (path: string) => {
+        markCreateParentTouched(path)
+        createRepo.applyParentSelection(path)
+      },
       setCreateKind: createRepo.setCreateKind
     },
     closeForFolderHandoff
@@ -353,6 +358,8 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
         createGitAvailability={createGitAvailability}
         createRuntimeParentStatus={createRuntimeParentStatus}
         createParentDefaultPending={createParentDefaultPending}
+        createParentTouched={createParentTouched}
+        createParentSelectionGen={createParentSelectionGen}
         manualCreateParentEntry={Boolean(selectedRuntimeEnvironmentId)}
         onBrowse={() =>
           routeAddRepoBrowse(hostSelection.selectedParsedHost, {
@@ -391,14 +398,11 @@ export default React.memo(function AddRepoDialog({ hosted }: AddRepoDialogProps)
         onNestedSelectedPathsChange={setNestedSelectedPaths}
         onImportNestedRepos={(mode) => void handleImportNestedRepos(mode)}
         onOpenNestedRootFolder={() => void handleOpenNestedRootFolder()}
-        onCreateNameChange={(value) => {
-          createRepo.setCreateName(value)
-          createRepo.setCreateError(null)
-        }}
+        onCreateNameChange={createRepo.handleCreateNameChange}
+        onResolvedCreateDefaultName={createRepo.applyResolvedDefaultName}
         onCreateParentChange={(value) => {
           markCreateParentTouched(value)
-          createRepo.setCreateParent(value)
-          createRepo.setCreateError(null)
+          createRepo.applyParentSelection(value)
         }}
         onCreateKindChange={createRepo.setCreateKind}
         onPickCreateParent={() => {

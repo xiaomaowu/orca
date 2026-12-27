@@ -17,6 +17,7 @@ import { nativeChatSendShortcut } from '../../../../../shared/native-chat/input/
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
+  nativeChatEscapeInterrupts,
   nativeChatMarksNewMessages,
   nativeChatScrollsToLatestOnSend
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -71,6 +72,7 @@ export function ChatBehaviorSetting({
     entries.backgroundCompaction,
     entries.claudeArtifactTool,
     entries.sendShortcut,
+    entries.escapeInterrupts,
     ...(hostQueuesMessages ? [entries.queueFollowUps] : []),
     entries.scrollToLatestOnSend,
     entries.markNewMessages,
@@ -87,6 +89,7 @@ export function ChatBehaviorSetting({
     return null
   }
   const sendShortcut = nativeChatSendShortcut(settings)
+  const escapeInterrupts = nativeChatEscapeInterrupts(settings)
   const queueFollowUps = nativeChatQueueFollowUps(settings)
   const scrollToLatestOnSend = nativeChatScrollsToLatestOnSend(settings)
   const markNewMessages = nativeChatMarksNewMessages(settings)
@@ -231,6 +234,20 @@ export function ChatBehaviorSetting({
           updateSettings={updateSettings}
           title={entries.sendShortcut.title}
           description={entries.sendShortcut.description}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.escapeInterrupts}
+        id={entries.escapeInterrupts.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.escapeInterrupts.title}
+          description={entries.escapeInterrupts.description}
+          checked={escapeInterrupts}
+          ariaLabel={entries.escapeInterrupts.title}
+          onChange={() => updateSettings({ nativeChatEscapeInterrupts: !escapeInterrupts })}
         />
       </SearchableSetting>
       {hostQueuesMessages ? (

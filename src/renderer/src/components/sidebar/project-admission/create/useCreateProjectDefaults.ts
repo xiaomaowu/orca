@@ -56,6 +56,8 @@ export function useCreateProjectDefaults({
   createGitAvailability: GitAvailability
   createRuntimeParentStatus: CreateRuntimeParentStatus
   createParentDefaultPending: boolean
+  createParentTouched: boolean
+  createParentSelectionGen: number
   resetCreateDefaultState: () => void
   markCreateParentTouched: (value?: string) => void
 } {
@@ -63,6 +65,8 @@ export function useCreateProjectDefaults({
   const [createGitAvailability, setCreateGitAvailability] = useState<GitAvailability>('unknown')
   const [createRuntimeParentStatus, setCreateRuntimeParentStatus] =
     useState<CreateRuntimeParentStatus>('idle')
+  const [createParentTouched, setCreateParentTouched] = useState(false)
+  const [createParentSelectionGen, setCreateParentSelectionGen] = useState(0)
   const createStepAutoFilledRef = useRef(false)
   const autoFilledCreateParentRef = useRef<AutoFilledCreateParent | null>(null)
   const createParentProvenanceRef = useRef<CreateParentProvenance | null>(null)
@@ -89,6 +93,8 @@ export function useCreateProjectDefaults({
     autoFilledCreateParentRef.current = null
     createParentProvenanceRef.current = null
     createParentTouchedRef.current = false
+    setCreateParentTouched(false)
+    setCreateParentSelectionGen(0)
     setCreateDefaultParent('')
     setCreateGitAvailability('unknown')
     setCreateRuntimeParentStatus('idle')
@@ -103,6 +109,8 @@ export function useCreateProjectDefaults({
         targetKey: activeCreateParentTargetKey
       }
       createParentTouchedRef.current = true
+      setCreateParentTouched(true)
+      setCreateParentSelectionGen((gen) => gen + 1)
     },
     [activeCreateParentTargetKey, createParent]
   )
@@ -291,6 +299,8 @@ export function useCreateProjectDefaults({
     createGitAvailability,
     createRuntimeParentStatus,
     createParentDefaultPending: createParentPending,
+    createParentTouched,
+    createParentSelectionGen,
     resetCreateDefaultState,
     markCreateParentTouched
   }

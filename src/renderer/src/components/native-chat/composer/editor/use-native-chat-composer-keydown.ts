@@ -172,10 +172,12 @@ export function useNativeChatComposerKeyDown({
       }
 
       if (event.key === 'Escape') {
-        event.preventDefault()
         // With no picker open, Esc first drops a reply the message box holds, then interrupts.
-        if (!cancelNativeChatReplyFrom(event.target)) {
-          interrupt?.()
+        if (cancelNativeChatReplyFrom(event.target)) {
+          event.preventDefault()
+        } else if (interrupt) {
+          event.preventDefault()
+          interrupt()
         }
         return
       }

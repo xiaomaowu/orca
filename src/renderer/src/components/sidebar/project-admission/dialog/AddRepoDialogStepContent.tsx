@@ -60,6 +60,8 @@ type AddRepoDialogStepContentProps = {
   createGitAvailability: GitAvailability
   createRuntimeParentStatus: 'idle' | 'checking' | 'failed'
   createParentDefaultPending: boolean
+  createParentTouched: boolean
+  createParentSelectionGen: number
   onBrowse: () => void
   onOpenCloneStep: () => void
   onOpenCreateStep: () => void
@@ -81,6 +83,7 @@ type AddRepoDialogStepContentProps = {
   onImportNestedRepos: (mode: 'project' | 'group' | 'separate') => void
   onOpenNestedRootFolder: () => void
   onCreateNameChange: (name: string) => void
+  onResolvedCreateDefaultName: (name: string) => void
   onCreateParentChange: (parent: string) => void
   onCreateKindChange: (kind: 'git' | 'folder') => void
   onPickCreateParent: () => void
@@ -130,6 +133,8 @@ export function AddRepoDialogStepContent({
   createGitAvailability,
   createRuntimeParentStatus,
   createParentDefaultPending,
+  createParentTouched,
+  createParentSelectionGen,
   onBrowse,
   onOpenCloneStep,
   onOpenCreateStep,
@@ -151,6 +156,7 @@ export function AddRepoDialogStepContent({
   onImportNestedRepos,
   onOpenNestedRootFolder,
   onCreateNameChange,
+  onResolvedCreateDefaultName,
   onCreateParentChange,
   onCreateKindChange,
   onPickCreateParent,
@@ -273,9 +279,12 @@ export function AddRepoDialogStepContent({
         gitAvailability={createGitAvailability}
         runtimeParentStatus={createRuntimeParentStatus}
         parentDefaultPending={createParentDefaultPending}
+        createParentTouched={createParentTouched}
+        createParentSelectionGen={createParentSelectionGen}
         manualParentEntry={manualCreateParentEntry}
         runtimeEnvironmentId={activeRuntimeEnvironmentId}
         onNameChange={onCreateNameChange}
+        onResolvedDefaultName={onResolvedCreateDefaultName}
         onParentChange={onCreateParentChange}
         onKindChange={onCreateKindChange}
         onPickParent={onPickCreateParent}

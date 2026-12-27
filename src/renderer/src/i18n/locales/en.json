@@ -26268,7 +26268,11 @@
         "bareGitHubReferencesCopy": "Open the project's issues and pull requests. owner/repo#123 and full URLs always stay linked.",
         "bareGitHubReferencesSearchNumber": "issue number",
         "bareGitHubReferencesSearchAutolink": "autolink",
-        "bareGitHubReferencesSearchPreview": "preview"
+        "bareGitHubReferencesSearchPreview": "preview",
+        "escapeInterruptsTitle": "Press Esc to interrupt conversation",
+        "escapeInterruptsCopy": "Stop the agent’s current turn when you press Esc in the chat box. You can always use the Stop button.",
+        "escapeInterruptsSearchEsc": "esc",
+        "escapeInterruptsSearchCancel": "cancel"
       },
       "voice": {
         "dictationLanguage": {
