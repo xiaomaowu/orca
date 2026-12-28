@@ -26,3 +26,28 @@ export function nativeChatRowOffersRewind(
     message.blocks.every((block) => block.type !== 'image-ref' || Boolean(block.path))
   )
 }
+
+/** Map each turn key to the next turn's opening user message id when it is itself a rewindable turn opener. */
+export function nativeChatNextRewindTurnByTurn(
+  messages: readonly NativeChatMessage[],
+  turnKeys: readonly (string | undefined)[],
+  hasDeliveryNotice: (messageId: string) => boolean
+): ReadonlyMap<string, string> {
+  const nextByTurn = new Map<string, string>()
+  let previousTurnKey: string | undefined
+  for (let index = 0; index < messages.length; index++) {
+    const turnKey = turnKeys[index]
+    if (!turnKey || turnKey === previousTurnKey) {
+      continue
+    }
+    const message = messages[index]!
+    if (
+      previousTurnKey !== undefined &&
+      nativeChatRowOffersRewind(message, { depth: 0, turnKey }, hasDeliveryNotice(message.id))
+    ) {
+      nextByTurn.set(previousTurnKey, message.id)
+    }
+    previousTurnKey = turnKey
+  }
+  return nextByTurn
+}

@@ -25,7 +25,7 @@ import type {
 } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { returnMessageToComposer } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-hand-back'
-import type { NativeChatRewindSurface } from './use-native-chat-rewind-host'
+import type { NativeChatRewindScope, NativeChatRewindSurface } from './use-native-chat-rewind-host'
 
 export type RewindInput = Omit<
   AgentSessionRewindInput,
@@ -90,19 +90,29 @@ export function useNativeChatRewind(input: RewindInput) {
   }, [input.checkCheckpoint])
   const sharedRequest = rewind.request
   const request = useCallback(
-    (itemId: string, confirm: ConfirmationDialogContextValue) =>
+    (
+      itemId: string,
+      confirm: ConfirmationDialogContextValue,
+      scope: NativeChatRewindScope = 'before-user'
+    ) =>
       sharedRequest(itemId, () => {
         const checkCheckpoint = checkCheckpointRef.current
         if (checkCheckpoint && dialogController.hasHost()) {
-          return dialogController.open(itemId, checkCheckpoint)
+          return dialogController.open(itemId, checkCheckpoint, scope)
         }
         return confirm({
-          title: translate('components.native-chat.rewind.title', 'Rewind to here?'),
-          description: translate(
-            'components.native-chat.rewind.confirmation',
-            'Discard this message and everything after it? The message returns to the composer so you can edit and resend it. File changes on disk are kept.'
-          ),
-          confirmLabel: translate('components.native-chat.rewind.confirm', 'Rewind'),
+          title: translate('components.native-chat.rewind.title', 'Undo to this point?'),
+          description:
+            scope === 'after-assistant'
+              ? translate(
+                  'components.native-chat.rewind.confirmationAfterAssistantFilesKept',
+                  'Keep this response and discard everything after it? The next prompt returns to the composer so you can edit and resend it. File changes on disk are kept.'
+                )
+              : translate(
+                  'components.native-chat.rewind.confirmation',
+                  'Discard this message and everything after it? The message returns to the composer so you can edit and resend it. File changes on disk are kept.'
+                ),
+          confirmLabel: translate('components.native-chat.rewind.confirm', 'Undo'),
           cancelLabel: translate('components.native-chat.rewind.cancel', 'Cancel'),
           confirmVariant: 'destructive'
         })

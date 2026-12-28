@@ -17,6 +17,7 @@ export function NativeChatAgentControls({
   messageId,
   timestamp,
   onScrollToTop,
+  rewindAction,
   action,
   className
 }: {
@@ -25,6 +26,8 @@ export function NativeChatAgentControls({
   messageId?: string
   timestamp: number | null
   onScrollToTop: () => void
+  /** Rewinds everything after this response back to this turn's end. */
+  rewindAction?: React.ReactNode
   /** A row action of its own, drawn beside Copy (Fork). */
   action?: React.ReactNode
   className?: string
@@ -61,6 +64,7 @@ export function NativeChatAgentControls({
           className={ROW_ACTION_TONE}
         />
       ) : null}
+      {rewindAction}
       {action}
       <Tooltip>
         <TooltipTrigger asChild aria-describedby={undefined}>

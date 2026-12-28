@@ -22,6 +22,8 @@ import { NATIVE_CHAT_ROW_LANDING_RING } from './native-chat-row-landing-ring'
 import { NativeChatAgentControls } from '../actions/NativeChatAgentControls'
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { NativeChatForkAction } from '../actions/NativeChatForkAction'
+import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
+import { NativeChatRewindAction } from '../actions/NativeChatRewindAction'
 import type { useNativeChatWorkRun } from '../../tools/runs/use-native-chat-work-run'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatGalleryMessageContext } from '../../media/images/gallery/native-chat-image-gallery-context'
@@ -59,6 +61,8 @@ export function NativeChatAssistantMessageRow({
     endsResponse,
     latestResponse = true,
     runtimeContext,
+    assistantRewindItemId,
+    assistantRewindSurface,
     fork
   } = props
   const { prose, hasImages } = content
@@ -93,6 +97,11 @@ export function NativeChatAssistantMessageRow({
     (endsResponse ?? (words.length > 0 && !continuesTurn)) &&
     (words.length > 0 || hasImages) &&
     activeTurnIsWorking !== true
+  const assistantRewind = assistantRewindTarget(
+    showControls,
+    assistantRewindItemId,
+    assistantRewindSurface
+  )
 
   return (
     <div
@@ -103,6 +112,8 @@ export function NativeChatAssistantMessageRow({
         message.role === 'assistant' || isNarration ? 'agent' : undefined
       }
       data-native-chat-message-tone={isSystem ? 'faint' : undefined}
+      data-native-chat-rewind-item={assistantRewind?.itemId}
+      data-native-chat-rewind-scope={assistantRewind ? 'after-assistant' : undefined}
       className={cn(
         'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
         NATIVE_CHAT_ROW_LANDING_RING,
@@ -152,6 +163,7 @@ export function NativeChatAssistantMessageRow({
               props.onScrollMessageToTop(rowRef.current)
             }
           }}
+          rewindAction={renderAssistantRewindAction(assistantRewind)}
           action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
           className={cn(
             'mt-3.5 w-fit select-none',
@@ -163,6 +175,27 @@ export function NativeChatAssistantMessageRow({
       ) : null}
     </div>
   )
+}
+
+function assistantRewindTarget(
+  showControls: boolean,
+  itemId: string | undefined,
+  surface: NativeChatRewindSurface | undefined
+): { itemId: string; surface: NativeChatRewindSurface } | undefined {
+  return showControls && itemId && surface ? { itemId, surface } : undefined
+}
+
+function renderAssistantRewindAction(
+  target: { itemId: string; surface: NativeChatRewindSurface } | undefined
+): React.ReactNode {
+  return target ? (
+    <NativeChatRewindAction
+      itemId={target.itemId}
+      rewind={target.surface}
+      scope="after-assistant"
+      className="text-chat-hint"
+    />
+  ) : null
 }
 
 function toolRunProps(

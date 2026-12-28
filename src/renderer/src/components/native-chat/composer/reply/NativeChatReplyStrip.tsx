@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Reply, X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
+import { NativeChatReplyIcon } from '../../messages/actions/NativeChatReplyIcon'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { cn } from '@/lib/class-names'
@@ -141,7 +142,7 @@ function ReplyStripRow({
       aria-label={words.label}
       className="@container/reply mb-1.5 grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-lg bg-muted/70 py-1 pr-1 pl-2 text-xs text-muted-foreground"
     >
-      <Reply aria-hidden className="size-3.5 @max-[16em]/reply:size-3" />
+      <NativeChatReplyIcon aria-hidden className="size-3.5 @max-[16em]/reply:size-3" />
       <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 @max-[16em]/reply:contents">
         {/* One sentence, so each language orders "Replying to" and the name its own way. */}
         <span className="truncate @max-[16em]/reply:hidden" title={words.label}>

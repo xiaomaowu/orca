@@ -5,10 +5,16 @@ import { useStructuredAgentSessionRewindBlockedReason } from '../../session/stat
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { AgentSessionRewindReason } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 
+export type NativeChatRewindScope = 'before-user' | 'after-assistant'
+
 export type NativeChatRewindSurface = {
   disabledReason: string | null
   eligibleItemIds?: ReadonlySet<string>
-  request: (itemId: string, confirm: ConfirmationDialogContextValue) => Promise<void>
+  request: (
+    itemId: string,
+    confirm: ConfirmationDialogContextValue,
+    scope?: NativeChatRewindScope
+  ) => Promise<void>
 }
 
 export type NativeChatRewindHost = {

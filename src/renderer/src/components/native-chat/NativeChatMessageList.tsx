@@ -58,6 +58,7 @@ import { NativeChatPullRequestChangeContext } from './tools/pull-requests/Native
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
+import { nativeChatNextRewindTurnByTurn } from '../../../../shared/native-chat/transcript/turns/native-chat-rewind-eligibility'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -134,6 +135,15 @@ export function NativeChatMessageList({
   const shown = useNativeChatShownRows(turnRows)
   const { messages: rows, turnKeys, structureMessages } = shown
   const latestTurnKey = turnKeys.findLast((key) => key !== undefined)
+  const nextRewindItemByTurn = useMemo(
+    () =>
+      nativeChatNextRewindTurnByTurn(
+        structureMessages ?? rows,
+        turnKeys,
+        (messageId) => deliveryNotices?.has(messageId) === true
+      ),
+    [deliveryNotices, rows, structureMessages, turnKeys]
+  )
   const showTurnDiffs = useAppStoreKey('settings', nativeChatShowsTurnDiffSummary)
   const turns = scope.conversationTurns
   const turnDiffs = useNativeChatTurnDiffs(showTurnDiffs && !turnBot ? turns : null, rowsInOrder)
@@ -348,6 +358,7 @@ export function NativeChatMessageList({
     taskListPredecessors,
     expandedTurnIds,
     latestTurnKey,
+    nextRewindItemByTurn,
     deliveryNotices,
     runtimeContext,
     onToggleExpandedTurn,

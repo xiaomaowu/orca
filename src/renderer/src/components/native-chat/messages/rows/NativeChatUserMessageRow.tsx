@@ -66,8 +66,8 @@ function UserMessageMeta({
       {markdown && replyable ? (
         <NativeChatReplyAction source={{ messageId, author: 'user', text: markdown }} />
       ) : null}
-      <NativeChatMessageTimestamp timestamp={timestamp} focusable />
       {rewind ? <NativeChatRewindAction itemId={rewind.itemId} rewind={rewind.surface} /> : null}
+      <NativeChatMessageTimestamp timestamp={timestamp} focusable />
     </div>
   )
 }
@@ -174,6 +174,7 @@ export function NativeChatUserMessageRow({
       // Read by the context menu, so it offers Reply only where the row's own Reply shows.
       data-native-chat-reply-unavailable={from || replyable ? undefined : ''}
       data-native-chat-rewind-item={rewind && !sending ? message.id : undefined}
+      data-native-chat-rewind-scope={rewind && !sending ? 'before-user' : undefined}
       data-native-chat-slack-posted={slackPost?.state === 'posted' ? message.id : undefined}
       className={cn(
         'group relative flex flex-col gap-0.5',

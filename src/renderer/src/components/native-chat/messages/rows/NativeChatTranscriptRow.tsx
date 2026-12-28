@@ -20,6 +20,7 @@ import type {
   NativeChatDiffTarget
 } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import { NativeChatRewindContext } from '../actions/native-chat-rewind-context'
+import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
 import { nativeChatRowOffersRewind } from '../../../../../../shared/native-chat/transcript/turns/native-chat-rewind-eligibility'
 import { NativeChatForkContext } from '../actions/native-chat-fork-context'
 import { nativeChatSlotOffersFork } from '../actions/native-chat-side-chat-fork-point'
@@ -47,6 +48,8 @@ export type NativeChatTranscriptRowContext = {
   expandedTurnIds: ReadonlySet<string>
   /** The conversation's newest turn, the only one an agent that forks at its tip can fork. */
   latestTurnKey?: string
+  /** Next rewindable turn's user message id after each turn, for assistant "Undo to this point". */
+  nextRewindItemByTurn?: ReadonlyMap<string, string>
   /** Keyed by message id: the user messages that did not go through, each with its own words. */
   deliveryNotices?: ReadonlyMap<string, NativeChatDeliveryNotice>
   /** Keyed by message id: rows from outside the conversation that came right after that message. */
@@ -71,6 +74,27 @@ function newRowsMarkerSpacing(
 ): string {
   // A turn with no prompt opens on its bar, which needs the deeper trim too.
   return place === 'above-row' && !(slot.statusAbove && slot.status) ? '-mb-0.5' : '-mb-1'
+}
+
+function assistantRewindItemIdForTurn(
+  turnKey: string | undefined,
+  rewind: NativeChatRewindSurface | undefined,
+  nextRewindItemByTurn: ReadonlyMap<string, string> | undefined
+): string | undefined {
+  if (!turnKey || !rewind) {
+    return undefined
+  }
+  const nextItemId = nextRewindItemByTurn?.get(turnKey)
+  if (!nextItemId) {
+    return undefined
+  }
+  if (
+    rewind.eligibleItemIds &&
+    (!rewind.eligibleItemIds.has(turnKey) || !rewind.eligibleItemIds.has(nextItemId))
+  ) {
+    return undefined
+  }
+  return nextItemId
 }
 
 /** Wrap message, status and rollup for one virtualized measurement; internal spacing is the row’s, inter-row gaps the window’s. */
@@ -166,6 +190,11 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     ) : (
       bar
     )
+  const assistantRewindItemId = assistantRewindItemIdForTurn(
+    turnKey,
+    rewind,
+    context.nextRewindItemByTurn
+  )
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up: the
     // agent's next step sits the small gap (8px) below. A row that holds its response's actions
@@ -257,6 +286,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
               ? rewind
               : undefined
           }
+          assistantRewindItemId={assistantRewindItemId}
+          assistantRewindSurface={assistantRewindItemId ? rewind : undefined}
           fork={
             fork &&
             nativeChatSlotOffersFork(slot, { chat: fork, latestTurnKey: context.latestTurnKey })

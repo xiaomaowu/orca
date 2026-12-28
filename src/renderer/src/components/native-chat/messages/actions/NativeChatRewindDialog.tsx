@@ -16,10 +16,12 @@ import type { AgentSessionRewindCheckpointAvailability } from '../../../../../..
 import type { AgentSessionRewindConfirmAnswer } from '../../../../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import { useNativeChatSlackMirrorContext } from '../../slack-mirror/native-chat-slack-mirror'
 import { sayNativeChatRewindCheckpointUnavailable } from './native-chat-rewind-copy'
+import type { NativeChatRewindScope } from './use-native-chat-rewind-host'
 
 type PendingRewindPrompt = {
   id: number
   itemId: string
+  scope: NativeChatRewindScope
   checkCheckpoint: (
     itemId: string,
     signal?: AbortSignal
@@ -34,7 +36,8 @@ export type NativeChatRewindDialogController = {
     checkCheckpoint: (
       itemId: string,
       signal?: AbortSignal
-    ) => Promise<AgentSessionRewindCheckpointAvailability>
+    ) => Promise<AgentSessionRewindCheckpointAvailability>,
+    scope?: NativeChatRewindScope
   ) => Promise<AgentSessionRewindConfirmAnswer>
   subscribe: (listener: (prompt: PendingRewindPrompt | null) => void) => () => void
   settle: (promptId: number, answer: AgentSessionRewindConfirmAnswer) => void
@@ -52,12 +55,12 @@ export function createNativeChatRewindDialogController(): NativeChatRewindDialog
   }
   return {
     hasHost: () => listeners.size > 0,
-    open: (itemId, checkCheckpoint) =>
+    open: (itemId, checkCheckpoint, scope = 'before-user') =>
       new Promise<AgentSessionRewindConfirmAnswer>((resolve) => {
         if (current) {
           current.resolve({ confirmed: false })
         }
-        current = { id: nextId++, itemId, checkCheckpoint, resolve }
+        current = { id: nextId++, itemId, scope, checkCheckpoint, resolve }
         emit()
       }),
     subscribe: (listener) => {
@@ -157,12 +160,19 @@ function NativeChatRewindDialog({
     >
       <DialogContent size="confirm" initialFocus="cancel">
         <DialogHeader>
-          <DialogTitle>{t('components.native-chat.rewind.title', 'Rewind to here?')}</DialogTitle>
+          <DialogTitle>
+            {t('components.native-chat.rewind.title', 'Undo to this point?')}
+          </DialogTitle>
           <DialogDescription>
-            {t(
-              'components.native-chat.rewind.confirmationBase',
-              'Discard this message and everything after it. The message returns to the composer so you can edit and resend it.'
-            )}
+            {prompt.scope === 'after-assistant'
+              ? t(
+                  'components.native-chat.rewind.confirmationAfterAssistant',
+                  'Keep this response and discard everything after it. The next prompt returns to the composer so you can edit and resend it.'
+                )
+              : t(
+                  'components.native-chat.rewind.confirmationBase',
+                  'Discard this message and everything after it. The message returns to the composer so you can edit and resend it.'
+                )}
           </DialogDescription>
         </DialogHeader>
         <label
@@ -183,7 +193,10 @@ function NativeChatRewindDialog({
           />
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium text-foreground">
-              {t('components.native-chat.rewind.restoreFilesLabel', 'Also rewind workspace files')}
+              {t(
+                'components.native-chat.rewind.restoreFilesLabel',
+                'Also undo workspace file changes'
+              )}
             </span>
             <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
               {toggleNote}
@@ -212,8 +225,8 @@ function NativeChatRewindDialog({
             }
           >
             {willRestoreFiles
-              ? t('components.native-chat.rewind.confirmWithFiles', 'Rewind chat & files')
-              : t('components.native-chat.rewind.confirm', 'Rewind')}
+              ? t('components.native-chat.rewind.confirmWithFiles', 'Undo chat & files')
+              : t('components.native-chat.rewind.confirm', 'Undo')}
           </Button>
         </DialogFooter>
       </DialogContent>

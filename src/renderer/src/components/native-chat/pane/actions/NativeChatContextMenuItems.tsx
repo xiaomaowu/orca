@@ -1,14 +1,5 @@
-import {
-  Copy,
-  ExternalLink,
-  FileText,
-  Globe,
-  History,
-  Quote,
-  Reply,
-  Search,
-  Trash2
-} from 'lucide-react'
+import { Copy, ExternalLink, FileText, Globe, Quote, Search, Trash2, Undo2 } from 'lucide-react'
+import { NativeChatReplyIcon } from '../../messages/actions/NativeChatReplyIcon'
 import {
   useNativeChatRewindConfirm,
   useNativeChatSlackMirrorContext
@@ -27,7 +18,10 @@ import {
   withoutRenderedCodeNewline
 } from '@/lib/clipboard/clipboard-line-endings'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
-import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
+import type {
+  NativeChatRewindScope,
+  NativeChatRewindSurface
+} from '../../messages/actions/use-native-chat-rewind-host'
 
 export function NativeChatSelectionCopyMenuItem({ text }: { text: string }): React.JSX.Element {
   const t = useTranslate()
@@ -59,8 +53,16 @@ export function NativeChatContextMenuTargetItems({
   rewind: NativeChatRewindSurface | undefined
 }): React.JSX.Element {
   const t = useTranslate()
-  const { quoteText, link, codeText, messageText, rewindItemId, slackPostedItemId, replyTo } =
-    target
+  const {
+    quoteText,
+    link,
+    codeText,
+    messageText,
+    rewindItemId,
+    rewindScope,
+    slackPostedItemId,
+    replyTo
+  } = target
   const slackMirror = useNativeChatSlackMirrorContext()
   const linkRows = link ? [link.primary, link.alternate, ...(link.secondaryActions ?? [])] : []
   return (
@@ -103,12 +105,16 @@ export function NativeChatContextMenuTargetItems({
       ) : null}
       {replyTo ? (
         <DropdownMenuItem onSelect={() => startNativeChatReply(replyTo.from, replyTo.source)}>
-          <Reply />
+          <NativeChatReplyIcon />
           {t('components.native-chat.reply.action', 'Reply')}
         </DropdownMenuItem>
       ) : null}
       {rewindItemId && rewind ? (
-        <NativeChatRewindMenuItem itemId={rewindItemId} rewind={rewind} />
+        <NativeChatRewindMenuItem
+          itemId={rewindItemId}
+          scope={rewindScope ?? 'before-user'}
+          rewind={rewind}
+        />
       ) : null}
       {slackPostedItemId && slackMirror ? (
         <DropdownMenuItem onSelect={() => void slackMirror.post(slackPostedItemId, 'delete')}>
@@ -136,9 +142,11 @@ export function NativeChatFindMenuItem({ onSelect }: { onSelect: () => void }): 
 /** The hover rewind button's action, disabled with its reason when the button would be. */
 function NativeChatRewindMenuItem({
   itemId,
+  scope,
   rewind
 }: {
   itemId: string
+  scope: NativeChatRewindScope
   rewind: NativeChatRewindSurface
 }): React.JSX.Element {
   const t = useTranslate()
@@ -146,11 +154,11 @@ function NativeChatRewindMenuItem({
   return (
     <DropdownMenuItem
       disabled={Boolean(rewind.disabledReason)}
-      onSelect={() => void rewind.request(itemId, confirm)}
+      onSelect={() => void rewind.request(itemId, confirm, scope)}
     >
-      <History />
+      <Undo2 />
       <span className="grid min-w-0 flex-1">
-        {t('components.native-chat.rewind.action', 'Rewind to here')}
+        {t('components.native-chat.rewind.action', 'Undo to this point')}
         {/* A disabled row cannot show the button's tooltip, so its reason sits under the label,
             wrapping to the other rows' width (contain-inline-size) instead of widening the menu. */}
         {rewind.disabledReason ? (

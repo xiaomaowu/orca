@@ -5,6 +5,7 @@ import { nativeChatLinkActions } from '../../links/actions/native-chat-link-targ
 import { readNativeChatQuotableSelection } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import type { NativeChatMessageListHandle } from '../../messages/actions/use-native-chat-reveal-latest'
 import type { NativeChatReplySource } from '@/store/native-chat/replies/native-chat-reply-target'
+import type { NativeChatRewindScope } from '../../messages/actions/use-native-chat-rewind-host'
 
 export type NativeChatContextMenuTarget = {
   /** The selection the "Add to chat" offer would quote. */
@@ -13,6 +14,7 @@ export type NativeChatContextMenuTarget = {
   codeText: string | null
   messageText: string | null
   rewindItemId: string | null
+  rewindScope: NativeChatRewindScope | null
   /** A message of the owner's posted to the chat's Slack thread, which Delete from Slack takes back. */
   slackPostedItemId: string | null
   /** The message a Reply would answer, and where in the chat it was right-clicked. */
@@ -25,6 +27,7 @@ export const noNativeChatContextMenuTarget: NativeChatContextMenuTarget = {
   codeText: null,
   messageText: null,
   rewindItemId: null,
+  rewindScope: null,
   slackPostedItemId: null,
   replyTo: null
 }
@@ -62,6 +65,14 @@ export function readNativeChatContextMenuTarget(
     messageRow?.getAttribute('data-native-chat-bot-fold-member')
   const author = messageRow?.getAttribute('data-native-chat-message-author')
   const messageText = (messageId && messageList?.messageCopyText?.(messageId)) || null
+  const rewindRow = element?.closest('[data-native-chat-rewind-item]')
+  const rewindScopeAttr = rewindRow?.getAttribute('data-native-chat-rewind-scope')
+  const rewindScope: NativeChatRewindScope | null =
+    rewindScopeAttr === 'after-assistant'
+      ? 'after-assistant'
+      : rewindScopeAttr === 'before-user'
+        ? 'before-user'
+        : null
   return {
     quoteText: quotable?.text ?? null,
     link:
@@ -76,10 +87,8 @@ export function readNativeChatContextMenuTarget(
         ?.closest('[data-native-chat-code-block]')
         ?.querySelector('[data-native-chat-code-content]')?.textContent || null,
     messageText,
-    rewindItemId:
-      element
-        ?.closest('[data-native-chat-rewind-item]')
-        ?.getAttribute('data-native-chat-rewind-item') ?? null,
+    rewindItemId: rewindRow?.getAttribute('data-native-chat-rewind-item') ?? null,
+    rewindScope,
     slackPostedItemId:
       element
         ?.closest('[data-native-chat-slack-posted]')
